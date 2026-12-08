@@ -5,7 +5,7 @@
     "year": 2026,
     "venue": "文物館外廣場",
     "audience": "長庚大學全校教職員生",
-    "source": "使用者提供《鼠米祭企畫書_0213.pdf》；日期為民國115年",
+    "source": "使用者提供《鼠米祭企畫書_0213.pdf》與《成果報告書.docx》；日期為民國115年。活動成果數據取自成果報告書。",
     "status": "proposal-simulation",
     "activities": [
       {
@@ -90,6 +90,11 @@
   "budget": {
     "currency": "TWD",
     "sourceTotal": 262500,
+    "proposalBudgetTotal": 262500,
+    "outcomePlannedTotal": 230500,
+    "outcomeActualTotal": 231193,
+    "outcomeVariance": 693,
+    "budgetVersionDifference": 32000,
     "groups": [
       {"name":"市集","amount":0,"note":"預算表列0；協辦報價/實際費用依合約與報價單確認"},
       {"name":"鼠米童心大闖關","amount":4000,"note":"道具製作與文宣耗材"},
@@ -103,13 +108,44 @@
       {"source":"學生會自籌｜藝人演出費","amount":30000},
       {"source":"校內單位協助｜電影硬體費（含發電機）","amount":150000}
     ],
-    "fundingStatus": "概算表中可見來源，尚需核對完整收益表、核定金額及其他收入來源。"
+    "fundingStatus": "企畫書收益表可見來源，須與成果報告決算及其他收入來源核對。"
+  },
+  "actualResults": {
+    "source": "使用者提供《成果報告書.docx》",
+    "staffPlanned": 20,
+    "staffActual": 20,
+    "participantsPlanned": 1000,
+    "participantsActual": 1000,
+    "surveyResponses": {"market":53,"film":14,"concert":47},
+    "ratings": {
+      "marketOverall": 4.60,
+      "marketFood": 4.60,
+      "marketCreative": 4.55,
+      "marketLocation": 4.72,
+      "marketGame": 4.77,
+      "filmMessage": 4.71,
+      "filmTheme": 4.79,
+      "filmSeating": 4.36,
+      "concertStaff": 4.83,
+      "concertFlow": 4.77
+    },
+    "concertWouldReturnPercent": 95.7,
+    "concertWristbandDissatisfactionPercent": 17,
+    "actualExpenseNote": "成果報告列實際支出231,193元，超出該報告表列預算230,500元693元；報告註明由學生會自籌支出。",
+    "reflectionLessons": [
+      "工作人員需建立確實報班、簽到與出缺勤控管，避免排定人員未到或擅離造成現場短缺。",
+      "闖關規則與票券/禮品兌換方式需統一、清楚公告並先訓練工作人員。",
+      "音樂會需清楚區分有票與無票區域、強化紅龍/邊線管制並固定站點，避免人潮湧入。",
+      "社團換場若延誤，主持人需準備串場內容；音量測試應在彩排時控管。",
+      "影展觀影區位置評分4.36，是報告中較低項目；下次應調整座位、視線與開播時間。"
+    ]
   },
   "openQuestions": [
     "4/1音樂會正式開始時間應以總述18:00還是流程表18:30為準？",
     "市場、影展與音樂會同場地時如何分區？場佈/撤場時間及各活動設備是否共用？",
     "4/1市集20:30結束、音樂會20:30結束與場復開始的撤場順序及責任組別為何？",
-    "實際核定預算、已確認收入/補助與未列收入為何？目前表列來源比總預算少36,000元。",
+    "企畫書總預算262,500元，成果報告表列預算230,500元，兩者相差32,000元；需確認是否使用不同預算版本或範圍。",
+    "成果報告實際支出231,193元，比該表列預算230,500元多693元；報告註明由學生會自籌，仍需核對完整決算。",
     "鼠米祭各組名單、班表、工作站需求與每一時段最低人數為何？",
     "市集協辦報價、攤商實際名單/進撤場時段與雨備場地是否有最新版？"
   ]

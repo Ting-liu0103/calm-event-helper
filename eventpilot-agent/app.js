@@ -54,7 +54,7 @@ function renderAlerts(data) {
     {icon:"🏟️", tone:"", title:"兩天影展與市集共用廣場", body:"3/30、3/31 的市集營運時間涵蓋影展時段。需確認分區、設備、噪音/動線管理與值班組別。"},
     {icon:"⏱️", tone:"red", title:"4/1 的 20:30 收尾工作撞在一起", body:"市集和音樂會均列 20:30 結束，流程另列 20:30 起封箱與場復。建議確認觀眾散場、攤商撤場、捐贈物資封箱和場地復原的先後與負責組別。"},
     {icon:"🕰️", tone:"", title:"音樂會起始時間有兩種寫法", body:"活動總述列 18:00–20:30；節目流程列 18:30–20:30 演出。需確認 18:00 是活動開始、入場前置或舊版時間。"},
-    {icon:"🧾", tone:"red", title:"目前可見的經費來源少於預算概算", body:`目前可見來源合計 ${formatMoney(sum(data.budget.fundingLines, "amount"))}，總預算 ${formatMoney(data.budget.sourceTotal)}，試算差額 ${formatMoney(data.budget.sourceTotal - sum(data.budget.fundingLines, "amount"))}；請確認是否有其他補助/收入或新版表格。`}
+    {icon:"🧾", tone:"red", title:"企畫書與成果報告的預算基準不同", body:`企畫書總預算 ${formatMoney(data.budget.proposalBudgetTotal)}；成果報告表列預算 ${formatMoney(data.budget.outcomePlannedTotal)}，相差 ${formatMoney(data.budget.budgetVersionDifference)}。成果報告另列實支 ${formatMoney(data.budget.outcomeActualTotal)}，超出該表列預算 ${formatMoney(data.budget.outcomeVariance)}；請核對版本和決算範圍。`}
   ];
   alerts.innerHTML = cards.map(card => `<div class="alert-card ${card.tone}"><span class="alert-symbol">${card.icon}</span><div><strong>${card.title}</strong><p>${card.body}</p></div></div>`).join("");
 }
@@ -65,11 +65,22 @@ function renderBudget(data) {
   const rows = document.querySelector("#budget-rows");
   rows.innerHTML = data.budget.groups.map(row => `<div class="budget-row"><span>${row.name}</span><strong>${formatMoney(row.amount)}</strong></div>`).join("");
   const total = sum(data.budget.groups, "amount");
-  const funds = sum(data.budget.fundingLines, "amount");
   document.querySelector("#budget-total").textContent = formatMoney(data.budget.sourceTotal);
   document.querySelector("#budget-sum").textContent = formatMoney(total);
-  document.querySelector("#funding-sum").textContent = formatMoney(funds);
-  document.querySelector("#funding-gap").textContent = formatMoney(data.budget.sourceTotal - funds);
+  document.querySelector("#budget-version-gap").textContent = formatMoney(data.budget.budgetVersionDifference);
+  document.querySelector("#actual-overrun").textContent = formatMoney(data.budget.outcomeVariance);
+}
+
+function renderOutcome(data) {
+  const result = data.actualResults;
+  const cards = [
+    {label:"參與人次", value:`${result.participantsActual.toLocaleString()} / ${result.participantsPlanned.toLocaleString()}`, note:"達成預定人次"},
+    {label:"工作人員", value:`${result.staffActual} / ${result.staffPlanned} 人`, note:"報告列實際與預計相同"},
+    {label:"音樂會再參加意願", value:`${result.concertWouldReturnPercent}%`, note:`手環機制有 ${result.concertWristbandDissatisfactionPercent}% 表示不滿`},
+    {label:"較低分項目", value:`${result.ratings.filmSeating.toFixed(2)} / 5`, note:"影展觀影區位置滿意度"}
+  ];
+  document.querySelector("#actual-outcomes").innerHTML = cards.map(card => `<article class="outcome-card"><span>${card.label}</span><strong>${card.value}</strong><small>${card.note}</small></article>`).join("");
+  document.querySelector("#lessons-list").innerHTML = result.reflectionLessons.map((lesson, index) => `<div class="lesson-row"><span>${String(index + 1).padStart(2, "0")}</span><p>${lesson}</p></div>`).join("");
 }
 
 function renderWorkflow(workflow) {
@@ -80,8 +91,8 @@ function renderWorkflow(workflow) {
 function renderNextActions(data) {
   const actions = [
     `確認音樂會正式時段，以及 20:30 後的撤場/場復順序。`,
-    `補上各子活動工作組名單、工作站最低人數與值班區間，才能驗算人力。`,
-    `核對最新版預算與完整收入來源；目前表列來源和概算的推算差額為 ${formatMoney(data.budget.sourceTotal - sum(data.budget.fundingLines, "amount"))}。`
+    `補上各子活動工作組名單、工作站最低人數與值班區間，才能驗算人力覆蓋。`,
+    `核對企畫書與成果報告的預算版本：總額相差 ${formatMoney(data.budget.budgetVersionDifference)}，並確認實際超支 ${formatMoney(data.budget.outcomeVariance)} 的完整決算說明。`
   ];
   document.querySelector("#next-actions").innerHTML = actions.map(item => `<li>${item}</li>`).join("");
 }
@@ -99,6 +110,7 @@ async function init() {
     renderTabs(data);
     renderAlerts(data);
     renderBudget(data);
+    renderOutcome(data);
     renderWorkflow(workflow);
     renderNextActions(data);
   } catch (error) {
