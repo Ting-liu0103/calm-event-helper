@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ff">
+  <meta name="description" content="EventPilot 我想靜靜：用鼠米．拾光季回溯驗證活動時程、人力與預算一致性的校園活動總召助手。">
+  <title>EventPilot｜我想靜靜</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="EventPilot 首頁">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span><strong>EventPilot</strong><small>我想靜靜・活動總召助手</small></span>
+    </a>
+    <a class="nav-link" href="../eventpilot-playbook/">活動企劃小抄 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">CAMPUS EVENT CO-PILOT · MVP</p>
+        <h1>活動好多，<span>我想靜靜。</span></h1>
+        <p class="hero-lede">先把日期、任務、人力和預算排在一起，讓總召知道下一步該確認什麼。</p>
+        <div class="hero-tags"><span>🧭 Planning</span><span>🪞 Reflection</span><span>🧮 工具驗算</span></div>
+      </div>
+      <div class="mascot" aria-label="靜靜小助手插畫">
+        <div class="mascot-spark">✦</div><div class="mascot-face">૮ ˶ᵔ ᵕ ᵔ˶ ა</div>
+        <div class="mascot-name">靜靜在這裡陪你排活動</div>
+      </div>
+    </section>
+
+    <section class="event-heading">
+      <div><p class="eyebrow">回溯模擬案例 · 2026</p><h2>鼠米．拾光季</h2><p class="muted">長庚大學｜文物館外廣場｜多日、多子活動校園企劃</p></div>
+      <span class="status-pill"><i></i> 資料檢視中</span>
+    </section>
+
+    <section class="metric-grid" aria-label="活動摘要">
+      <article class="metric-card"><span class="metric-icon lavender">🧩</span><div><strong id="activity-count">3</strong><span>個子活動</span></div></article>
+      <article class="metric-card"><span class="metric-icon blue">🧺</span><div><strong id="booth-count">48</strong><span>預計市集攤位</span></div></article>
+      <article class="metric-card"><span class="metric-icon peach">💰</span><div><strong id="budget-total">$262,500</strong><span>企畫預算概算</span></div></article>
+      <article class="metric-card"><span class="metric-icon mint">🔎</span><div><strong id="pending-count">0</strong><span>項待確認</span></div></article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel schedule-panel">
+        <div class="panel-heading"><div><p class="eyebrow">SCHEDULE CHECK</p><h2>活動日程小地圖</h2></div><span class="panel-emoji">🗓️</span></div>
+        <div id="day-tabs" class="day-tabs" role="tablist" aria-label="選擇活動日期"></div>
+        <div id="day-schedule" class="schedule-list" aria-live="polite"></div>
+        <div id="overlap-note" class="inline-note"></div>
+      </article>
+
+      <article class="panel alerts-panel">
+        <div class="panel-heading"><div><p class="eyebrow">REFLECTION REVIEW</p><h2>靜靜發現的小提醒</h2></div><span class="panel-emoji">🪞</span></div>
+        <div id="alerts" class="alert-list" aria-live="polite"></div>
+        <div class="source-note"><strong>資料邊界</strong><span>警示是依企畫書時段推算；是否可行仍須由總召與負責單位確認。</span></div>
+      </article>
+    </section>
+
+    <section class="dashboard-grid lower-grid">
+      <article class="panel budget-panel">
+        <div class="panel-heading"><div><p class="eyebrow">BUDGET TOOL</p><h2>預算和來源對得起來嗎？</h2></div><span class="panel-emoji">🧮</span></div>
+        <div id="budget-rows" class="budget-rows"></div>
+        <div class="budget-total-row"><span>概算支出</span><strong id="budget-sum">$0</strong></div>
+        <div class="funding-box"><div><span>目前表列經費來源</span><strong id="funding-sum">$0</strong></div><div><span>來源與總預算差額</span><strong id="funding-gap">$0</strong></div></div>
+        <p class="footnote">差額依目前提供的收益表欄位推算，不等同核定缺口；請確認是否有其他收入、補助或新版表格。</p>
+      </article>
+
+      <article class="panel staffing-panel">
+        <div class="panel-heading"><div><p class="eyebrow">STAFFING CHECK</p><h2>人力班表還缺一塊</h2></div><span class="panel-emoji">🧑‍🤝‍🧑</span></div>
+        <div class="staffing-empty"><div class="empty-icon">📝</div><div><strong>目前無法驗證人力覆蓋</strong><p>企畫書有合作組織與活動內容，但缺少鼠米祭各組名單、工作站最低人數和可值班時段。</p></div></div>
+        <div class="checklist-mini"><span>補上組別與姓名</span><span>標記值班起訖</span><span>設定每站最低人數</span></div>
+        <a class="text-link" href="docs/project-design.md#7-人力檢查與歌唱比賽細流模擬">查看歌唱比賽細流如何作為拆解範例 ↗</a>
+      </article>
+    </section>
+
+    <section class="panel workflow-panel">
+      <div class="panel-heading workflow-heading"><div><p class="eyebrow">WORKFLOW SIMULATION</p><h2>把「歌唱比賽細流」變成活動小隊形</h2><p class="muted">借用工作拆解方法，鼠米祭人力仍以實際名單為準。</p></div><span class="panel-emoji">🎤 → 🐭</span></div>
+      <div id="workflow-steps" class="workflow-grid"></div>
+      <div class="workflow-foot">每個工作格都要回答：<b>什麼時候</b> × <b>哪一組</b> × <b>做什麼</b> × <b>需要什麼</b>。歌唱比賽人員不會直接挪作鼠米祭班表。</div>
+    </section>
+
+    <section class="panel next-panel">
+      <div><p class="eyebrow">NEXT BEST ACTIONS</p><h2>先確認這三件事，計畫就會穩很多 ✨</h2></div>
+      <ol id="next-actions" class="next-actions"></ol>
+    </section>
+
+    <footer class="footer"><span>EventPilot · 讓活動計畫少一點「蛤？現在誰要做？」</span><span>資料來源：鼠米祭企畫書、冬日歌謠大賞工作細流</span></footer>
+  </main>
+</body>
+</html>
