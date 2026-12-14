@@ -12,7 +12,7 @@ function normalize(input){
   return {demo:input.demo===true||input.availability.some(r=>String(r.name).startsWith('示範人員')),availability:input.availability.map(r=>clean(r,'name')),shifts:input.shifts.map(r=>clean(r,'station'))};
 }
 function clearReview(){
-  revision++;
+  revision++;el('evidence').hidden=true;el('trace').textContent='';
   el('brief').textContent=el('prompt').value=el('answer').textContent='';
 }
 function prepare(){
@@ -30,13 +30,13 @@ function prepare(){
     const cover=shifts.filter(s=>parseMinutes(s.from)<=start&&parseMinutes(s.to)>start);
     const staffed=assignments.filter(a=>cover.some(s=>s.id===a.demand.id)).length;
     status=el('origin').textContent+'，全表已排 '+assignments.length+' 班位，缺 '+missing+' 班位。\n'+
-      '4/1 場復開始時仍值班 '+staffed+' 人，場復任務與交接人選待確認。'+
+      '4/1 '+el('check-teardown-start').value+' 場復開始時仍值班 '+staffed+' 人，場復任務與交接人選待確認。'+
       (shifts.length&&!shifts.some(s=>parseMinutes(s.to)>=end)?'現有班次均早於活動結束。':'')+
       (missing?' 請先依缺額表補人，再重排。':'');
   }
   const brief=lines.join('\n')+'\n'+status;
   el('brief').textContent=brief;
-  el('prompt').value='請以繁體中文替鼠米．拾光季總召審查「'+el('topic').value+'」。以下是表單試算，不可推定現場紀錄。只引用下列數字，未知寫待確認。依序列出初步分工、可能衝突、修訂後的交接步驟。不可虛構人名，不可把預算版本差當超支。\n'+brief;
+  el('prompt').value='請以繁體中文替鼠米．拾光季總召審查「'+el('topic').value+'」。只寫三行，每行不超過45字，依序以「現況」「風險」「下一步」開頭，不用 Markdown。優先回答所選主題，撤場請指出緩衝分鐘與當班人數。表單為模擬，未知寫待確認，勿虛構人名或把版本差當超支。\n'+brief;
 }
 function bindReview(){
   document.querySelectorAll('.validation-panel input').forEach(x=>x.oninput=()=>{clearReview();renderConsistencyCheck()});
@@ -50,13 +50,28 @@ function bindReview(){
     try{await navigator.clipboard.writeText(el('prompt').value);el('copy').textContent='已複製'}catch{el('copy').textContent='請按 Ctrl+C'}
   };
   const btn=el('ask');
+  function route(){
+    const pages=['overview','staffing-manager','review'];
+    const current=pages.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+    pages.forEach(id=>el(id).hidden=id!==current);
+    document.querySelector('.hero').hidden=current!=='overview';
+    document.querySelectorAll('#steps a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+current?'step':'false'));
+    if(current==='review'){if(!el('prompt').value)prepare();el('ai').open=true}
+    requestAnimationFrame(()=>scrollTo({top:0,behavior:'instant'}));
+  }
+  route();window.addEventListener('hashchange',route);
+  el('delay').onclick=()=>{el('check-teardown-start').value='20:45';prepare()};
+  function showAI(d){
+    el('answer').textContent=d.text;
+    el('trace').textContent=d.model+'\n'+d.prompt;
+    el('evidence').hidden=false;
+    el('answer').scrollIntoView({block:'center'});
+  }
   const direct=location.origin==='https://ting-liu0103.github.io';
   if(!direct && location.origin!=='http://127.0.0.1:8765')return;
   const key=el('mercuryKey');
   el('online').hidden=!direct;
   window.addEventListener('pagehide',()=>{key.value=''});
-  if(location.hash==='#review')el('ai').open=true;
-  window.addEventListener('hashchange',()=>{if(location.hash==='#review')el('ai').open=true});
   btn.hidden=false;
   el('mode').textContent='gemma-4-26b-a4b-it　校方匿名保存請求。BGE-M3 會比對下方摘要主題與五段摘錄，Gemma 收到試算與前兩段相關摘錄。';
   const records=direct?Promise.resolve(["企畫書／市集與影展：3/30、3/31 市集 12:00–20:30，影展 18:00–21:00，共用文物館外廣場。", "企畫書／收尾：4/1 市集和音樂會 20:30 結束，20:30 起封箱、場復。分區及人力待確認。", "成果報告／人力：工作人員 20 人，未提供逐人時段與各站需求，應落實報班與簽到。", "成果報告／決算：預算 230,500 元，實支 231,193 元，超支 693 元由學生會自籌。企畫書預算 262,500 元，版本差待核對。", "成果報告／動線：音樂會手環機制有 17% 不滿意，建議分開有票及無票動線。"]):fetch('/sources').then(r=>r.json());
@@ -71,18 +86,18 @@ function bindReview(){
     const token=key.value.trim();
     key.value='';
     if(direct&&!token){el('answer').textContent='請輸入自己的 MercuryAPI 金鑰。';key.focus();return}
-    const v=revision;
+    const v=revision;el('evidence').hidden=true;
     btn.disabled=true;
     el('answer').textContent='Gemma 審查中…';
     try{
       if(direct){
         const output=await mercury(token,el('prompt').value,await records);
-        if(v===revision)el('answer').textContent=output;
+        if(v===revision)showAI(output);
         return;
       }
       const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:el('prompt').value})});
       const d=await r.json();
-      if(v===revision)el('answer').textContent=r.ok?d.model+' 完整提示詞\n'+d.prompt+'\n\nGemma 建議（待核對）\n'+d.text:d.error;
+      if(v===revision){if(r.ok)showAI(d);else el('answer').textContent=d.error}
     }catch(e){if(v===revision)el('answer').textContent=direct?(e instanceof MercuryError?e.message:'無法連線或回應逾時，可能是網路或校方跨來源限制。可複製提示詞改用 Colab。'):'無法連線，請確認本機服務。'}
     finally{btn.disabled=false}
   };
@@ -112,5 +127,5 @@ async function mercury(token,prompt,records){
   const data=await call('chat/completions',{model,messages:[{role:'user',content}],stream:false});
   const reply=data.choices?.[0]?.message?.content;
   if(typeof reply!=='string'||!reply.trim())throw new MercuryError('未取得模型文字，請稍後再試。');
-  return model+' 完整提示詞\n'+content+'\n\nGemma 建議（待核對）\n'+reply.replaceAll(token,'[已遮蔽]');
+  return {model,prompt:content,text:reply.replaceAll(token,'[已遮蔽]')};
 }

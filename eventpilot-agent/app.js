@@ -155,7 +155,11 @@ function loadStaffingState() {
   }
 }
 
+let temporaryExample=false;
 function renderStaffingInputs() {
+  temporaryExample=false;
+  document.querySelectorAll('.choices button').forEach(b=>b.classList.remove('picked'));
+  el('story').textContent='選擇情境試排，或編輯班表後按「排班並驗算」。';
   document.querySelector('#staffing-results').replaceChildren();
   document.querySelector('#staffing-status').textContent='請重新排班';
   document.querySelector('#origin').textContent=staffingState.demo?'虛構模擬（含後續調整）':'自行輸入或匯入，來源待核對';
@@ -245,12 +249,12 @@ function runStaffingAllocator() {
   document.querySelector("#staffing-status").textContent = success ? "已完成驗算：目前需求均有符合條件的人員" : `驗算完成：${shortages.reduce((sum, row) => sum + row.missing, 0)} 個需求人數尚未指派`;
   const assignmentRows = assignments.map(row => `<div class="assignment-row"><span><strong>${safeText(row.demand.date)} ${safeText(row.demand.from)}–${safeText(row.demand.to)}</strong><small>${safeText(row.demand.station)} · ${safeText(row.demand.skills.join("、") || "不限技能")}</small></span><b>${safeText(row.person)}</b></div>`).join("");
   const shortageRows = shortages.map(row => `<article class="shortage-card"><strong>⚠ ${safeText(row.demand.station)}：${row.assigned}/${row.demand.needed} 人，缺 ${row.missing} 人</strong><p>${safeText(row.demand.date)} ${safeText(row.demand.from)}–${safeText(row.demand.to)}。技能符合 ${row.skillEligible} 人、時段可用 ${row.timeEligible} 人，其中 ${row.overlapBlocked} 人已被重疊班次占用。</p></article>`).join("");
-  const summary = `<div class="staffing-summary ${success ? "green" : "red"}"><strong>${success ? "✅ 需求覆蓋完成" : "🟠 本輪排班有未指派班位"}</strong><span>${personMap.size} 位不同人員 · ${assignments.length} 個已指派班位 · ${shortages.reduce((sum, row) => sum + row.missing, 0)} 個未指派人數</span><small>同一人未被同時派到重疊工作站；指派順序依可選人數、時段，再依累計工時平均分配。若本輪仍有缺額，可能需要調整輸入或使用最佳化求解器複核。</small></div>`;
+  const summary = `<div class="staffing-summary ${success ? "green" : "red"}"><strong>${success ? "✅ 需求覆蓋完成" : "🟠 本輪排班有未指派班位"}</strong><span>${personMap.size} 位人員 · ${assignments.length} 個已指派班位 · ${shortages.reduce((sum, row) => sum + row.missing, 0)} 個空缺</span></div>`;
   results.innerHTML = `${summary}${shortageRows ? `<div class="shortage-list">${shortageRows}</div>` : ""}${assignmentRows ? `<h3 class="results-subhead">指派結果</h3><div class="assignment-list">${assignmentRows}</div>` : ""}`;
 }
 
-function loadStaffingDemo() {
-  if ((staffingState.availability.length||staffingState.shifts.length)&&!confirm("將取代目前班表。若需保留，請先取消並匯出。確定載入？")) return;
+function loadStaffingDemo(scenario="load-staff-demo") {
+  if (!temporaryExample && (staffingState.availability.length||staffingState.shifts.length)&&!confirm("將取代目前班表。若需保留，請先取消並匯出。確定載入？")) return;
   staffingState = {
     demo:true, availability: [
       {id:makeId(),name:"示範人員 A",skills:["入口"],date:"2026-04-01",from:"17:00",to:"21:00"},
@@ -265,8 +269,19 @@ function loadStaffingDemo() {
       {id:makeId(),station:"服務台",skills:["服務台"],date:"2026-04-01",from:"18:00",to:"20:30",needed:1}
     ]
   };
+  temporaryExample=true;
+  const list=staffingState.availability;
+  if(scenario==="absence")list.splice(2,1);
+  if(["clash","fix"].includes(scenario)){
+    list[2].name="備援 F";
+    list[2].from="18:00";
+    staffingState.shifts.push({id:makeId(),station:"場復",skills:["舞台"],date:"2026-04-01",from:scenario==="fix"?"20:30":"20:15",to:"21:00",needed:1});
+  }
   saveStaffingState();
   renderStaffingInputs();
+  temporaryExample=true;
+  el(scenario).classList.add('picked');
+  el('story').textContent=({"load-staff-demo":"四個班位都排滿了。試試「舞台缺勤」，看看誰能接手。",absence:"C 臨時缺席，剩下四人都沒有舞台技能。試試「備援撞班」。",clash:"F 在舞台工作到 20:30，無法同時接下 20:15 的場復。試試「安排接班」。",fix:"F 在 20:30 接手場復。到交接單試算延後 15 分鐘，留出移動時間。"})[scenario];
   runStaffingAllocator();
 }
 
@@ -296,7 +311,7 @@ function bindStaffingPlanner() {
     staffingState.shifts = staffingState.shifts.filter(row => row.id !== button.dataset.removeShift); saveStaffingState(); renderStaffingInputs();
   });
   document.querySelector("#run-staffing-check").addEventListener("click", runStaffingAllocator);
-  document.querySelector("#load-staff-demo").addEventListener("click", loadStaffingDemo);
+  document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>loadStaffingDemo(b.id));
   document.querySelector("#clear-staff-data").addEventListener("click", () => {
     if(!confirm("確定清空人員與需求？"))return;
     staffingState = {availability:[],shifts:[]}; saveStaffingState(); renderStaffingInputs(); document.querySelector("#staffing-results").innerHTML = "";
