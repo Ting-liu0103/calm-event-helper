@@ -12,7 +12,9 @@
 
 ## 選用 Gemma
 
-公開網站支援試算與複製提示詞。直接串接請下載並解壓整個專案，在 eventpilot-agent 資料夾的終端機執行 `py start.py`（macOS 可用 `python3 start.py`）。使用 Python 3.9 以上標準函式庫。已固定長庚 MercuryAPI（https://air.cgu.edu.tw/mercuryapi/v1）。自動讀取 MERCURY_API_KEY，未設定時在終端隱藏輸入金鑰，按 Enter 留空可離線使用。Ctrl+C 結束。Windows 也可雙擊 run.cmd。
+[公開網站線上審查](https://ting-liu0103.github.io/calm-event-helper/eventpilot-agent/#review) 支援使用自己的金鑰直接呼叫校方服務，送出即清空金鑰欄位。若遇跨來源或網路限制，可複製提示詞到 [Colab 備用版](https://colab.research.google.com/github/Ting-liu0103/calm-event-helper/blob/main/eventpilot-agent/Mercury.ipynb)，執行兩格並在隱藏提示中輸入金鑰。
+
+選用本機版時，請下載並解壓整個專案，在 eventpilot-agent 資料夾的終端機執行 `py start.py`（macOS 可用 `python3 start.py`）。使用 Python 3.9 以上標準函式庫。已固定長庚 MercuryAPI（https://air.cgu.edu.tw/mercuryapi/v1）。自動讀取 MERCURY_API_KEY，未設定時在終端隱藏輸入金鑰，按 Enter 留空可離線使用。Ctrl+C 結束。Windows 也可雙擊 run.cmd。
 
 在總召交接單選擇審查主題，先核對摘要和摘錄。按傳送後，bge-m3 比對主題與五段人工整理的案例摘錄，再用 gemma-4-26b-a4b-it 根據試算及前兩段相關資料提出分工、衝突與修訂建議。畫面顯示完整提示與回答。請人工核對後修改表單並重算。校方會匿名保存請求，請勿夾帶機密。四個同時執行名額，各工作依序呼叫兩個端點。401 請檢查金鑰，429 請稍候再試。
 

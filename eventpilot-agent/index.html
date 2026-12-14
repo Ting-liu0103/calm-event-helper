@@ -7,8 +7,8 @@
   <meta name="description" content="EventPilot 我想靜靜：用鼠米．拾光季回溯驗證活動時程、人力與預算一致性的校園活動總召助手。">
   <title>EventPilot｜我想靜靜</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="review.js?v=1214d" defer></script>
-  <script src="app.js?v=1214d" defer></script>
+  <script src="review.js?v=1214web" defer></script>
+  <script src="app.js?v=1214web" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -25,7 +25,7 @@
         <p class="eyebrow">CAMPUS EVENT CO-PILOT · MVP</p>
         <h1>活動好多，<span>我想靜靜。</span></h1>
         <p class="hero-lede">先把日期、任務、人力和預算排在一起，讓總召知道下一步該確認什麼。</p>
-        <div class="hero-tags"><span>🧭 Planning</span><span>🪞 Reflection</span><span>🧮 工具驗算</span></div>
+        <a class="text-link" href="#review">前往 Gemma 線上審查 →</a><div class="hero-tags"><span>🧭 Planning</span><span>🪞 Reflection</span><span>🧮 工具驗算</span></div>
       </div>
       <div class="mascot" aria-label="靜靜小助手插畫">
         <div class="mascot-spark">✦</div><div class="mascot-face">૮ ˶ᵔ ᵕ ᵔ˶ ა</div>
@@ -129,11 +129,17 @@
       <button class="check-button" id="reviewBtn">整理目前試算</button>
       <pre style="white-space:pre-wrap;font:inherit;line-height:1.8" id="brief"></pre>
       <details id="ai"><summary style="cursor:pointer">Gemma 審查與修訂</summary>
-        <p id="mode">公開版可複製提示詞到模型平台。本機版執行 start.py 後可直接送出。</p>
+        <p id="mode">請先核對試算內容。</p>
         <label>審查重點 <select id="topic"><option>撤場交接</option><option>人力缺額</option><option>預算版本</option></select></label>
         <textarea aria-label="送出內容" id="prompt" readonly rows="7" style="width:100%;font:inherit;margin:12px 0"></textarea>
         <button class="secondary-button" id="copy">複製提示詞</button>
-        <button class="check-button" id="ask" hidden>傳送上方摘要給 Gemma</button>
+        <div id="online" hidden style="padding:16px;background:#f7f5ff;border-radius:14px;margin-top:12px">
+          <label for="mercuryKey"><b>長庚 MercuryAPI 金鑰</b></label>
+          <input type="password" autocomplete="off" spellcheck="false" id="mercuryKey" style="width:100%;padding:12px;margin:10px 0;border:1px solid #cdc5ef;border-radius:10px" placeholder="貼上自己的金鑰，送出後自動清空">
+          <small>金鑰只傳至 air.cgu.edu.tw。網站不儲存金鑰。請勿將金鑰貼進聊天或截圖。</small>
+          <p>如果瀏覽器無法連線，請複製提示詞，<a href="https://colab.research.google.com/github/Ting-liu0103/calm-event-helper/blob/main/eventpilot-agent/Mercury.ipynb" target="_blank" rel="noopener noreferrer">開啟 Colab 備用版</a>。</p>
+        </div>
+        <button class="check-button" id="ask" hidden>送出審查</button>
         <pre id="answer" aria-live="polite" style="white-space:pre-wrap;font:inherit"></pre>
       </details>
     </section>

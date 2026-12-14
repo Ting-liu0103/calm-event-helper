@@ -50,10 +50,17 @@ function bindReview(){
     try{await navigator.clipboard.writeText(el('prompt').value);el('copy').textContent='已複製'}catch{el('copy').textContent='請按 Ctrl+C'}
   };
   const btn=el('ask');
-  if(location.origin!=='http://127.0.0.1:8765'){btn.remove();return}
+  const direct=location.origin==='https://ting-liu0103.github.io';
+  if(!direct && location.origin!=='http://127.0.0.1:8765')return;
+  const key=el('mercuryKey');
+  el('online').hidden=!direct;
+  window.addEventListener('pagehide',()=>{key.value=''});
+  if(location.hash==='#review')el('ai').open=true;
+  window.addEventListener('hashchange',()=>{if(location.hash==='#review')el('ai').open=true});
   btn.hidden=false;
   el('mode').textContent='gemma-4-26b-a4b-it　校方匿名保存請求。BGE-M3 會比對下方摘要主題與五段摘錄，Gemma 收到試算與前兩段相關摘錄。';
-  fetch('/sources').then(r=>r.json()).then(list=>{
+  const records=direct?Promise.resolve(["企畫書／市集與影展：3/30、3/31 市集 12:00–20:30，影展 18:00–21:00，共用文物館外廣場。", "企畫書／收尾：4/1 市集和音樂會 20:30 結束，20:30 起封箱、場復。分區及人力待確認。", "成果報告／人力：工作人員 20 人，未提供逐人時段與各站需求，應落實報班與簽到。", "成果報告／決算：預算 230,500 元，實支 231,193 元，超支 693 元由學生會自籌。企畫書預算 262,500 元，版本差待核對。", "成果報告／動線：音樂會手環機制有 17% 不滿意，建議分開有票及無票動線。"]):fetch('/sources').then(r=>r.json());
+  records.then(list=>{
     const info=document.createElement('details');
     info.innerHTML='<summary>檢視送往校方的五段案例摘錄</summary>';
     list.forEach(s=>{const p=document.createElement('p');p.textContent=s;info.append(p)});
@@ -61,14 +68,49 @@ function bindReview(){
   }).catch(()=>{el('mode').textContent='無法取得摘錄，請重啟本機服務。';btn.disabled=true});
   btn.onclick=async()=>{
     if(!el('prompt').value){prepare();return}
+    const token=key.value.trim();
+    key.value='';
+    if(direct&&!token){el('answer').textContent='請輸入自己的 MercuryAPI 金鑰。';key.focus();return}
     const v=revision;
     btn.disabled=true;
     el('answer').textContent='Gemma 審查中…';
     try{
+      if(direct){
+        const output=await mercury(token,el('prompt').value,await records);
+        if(v===revision)el('answer').textContent=output;
+        return;
+      }
       const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:el('prompt').value})});
       const d=await r.json();
       if(v===revision)el('answer').textContent=r.ok?d.model+' 完整提示詞\n'+d.prompt+'\n\nGemma 建議（待核對）\n'+d.text:d.error;
-    }catch{if(v===revision)el('answer').textContent='無法連線，請確認本機服務。'}
+    }catch(e){if(v===revision)el('answer').textContent=direct?(e instanceof MercuryError?e.message:'無法連線或回應逾時，可能是網路或校方跨來源限制。可複製提示詞改用 Colab。'):'無法連線，請確認本機服務。'}
     finally{btn.disabled=false}
   };
+}
+
+class MercuryError extends Error {}
+async function mercury(token,prompt,records){
+  const model='gemma-4-26b-a4b-it';
+  async function call(path,payload){
+    const r=await fetch('https://air.cgu.edu.tw/mercuryapi/v1/'+path,{
+      method:'POST',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify(payload),signal:AbortSignal.timeout(90000)
+    });
+    if(!r.ok)throw new MercuryError('MercuryAPI '+r.status+'　'+([401,403].includes(r.status)?'請檢查金鑰與使用權限。':r.status===429?'請稍後再試。':'請確認校方服務狀態。'));
+    return r.json();
+  }
+  const rows=(await call('embeddings',{model:'bge-m3',input:[prompt.split('。')[0],...records]})).data;
+  if(!Array.isArray(rows)||rows.length!==records.length+1)throw new MercuryError('檢索資料不完整。');
+  const [q,...vectors]=rows.sort((a,b)=>a.index-b.index).map(({embedding:v,index},i)=>{
+    if(index!==i||!Array.isArray(v)||v.length!==1024||!v.every(Number.isFinite)||!Math.hypot(...v))throw new MercuryError('向量格式不符。');
+    const norm=Math.hypot(...v);
+    return v.map(x=>x/norm);
+  });
+  const matches=vectors.map((v,i)=>({score:v.reduce((s,x,j)=>s+x*q[j],0),text:records[i]})).sort((a,b)=>b.score-a.score).slice(0,2);
+  const content=prompt+'\n以下為歷史資料，請與表單假設分開敘述，並標明來源。\n'+matches.map(m=>m.text).join('\n');
+  const data=await call('chat/completions',{model,messages:[{role:'user',content}],stream:false});
+  const reply=data.choices?.[0]?.message?.content;
+  if(typeof reply!=='string'||!reply.trim())throw new MercuryError('未取得模型文字，請稍後再試。');
+  return model+' 完整提示詞\n'+content+'\n\nGemma 建議（待核對）\n'+reply.replaceAll(token,'[已遮蔽]');
 }
