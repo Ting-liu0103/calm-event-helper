@@ -12,9 +12,9 @@
 
 ## 選用 Gemma
 
-公開網站支援試算與複製提示詞。直接串接請下載並解壓整個專案，在 eventpilot-agent 資料夾的終端機執行 `py start.py`（macOS 可用 `python3 start.py`）。使用 Python 3.9 以上標準函式庫。輸入供應商提供、以 /v1 結尾的 HTTPS Base URL。確認主機後在終端輸入金鑰，畫面不會顯示。留空網址則離線試算。服務僅綁定 127.0.0.1:8765，按 Ctrl+C 關閉。
+公開網站支援試算與複製提示詞。直接串接請下載並解壓整個專案，在 eventpilot-agent 資料夾的終端機執行 `py start.py`（macOS 可用 `python3 start.py`）。使用 Python 3.9 以上標準函式庫。已固定長庚 MercuryAPI（https://air.cgu.edu.tw/mercuryapi/v1）。自動讀取 MERCURY_API_KEY，未設定時在終端隱藏輸入金鑰，按 Enter 留空可離線使用。Ctrl+C 結束。Windows 也可雙擊 run.cmd。
 
-在總召交接單展開 Gemma 審查與修訂。核對摘要再按傳送，僅傳送顯示的提示詞與數值摘要，金鑰用於 Bearer 授權。API 須支援 POST /v1/chat/completions、gemma-4-26b-a4b-it 與 choices[0].message.content。401 請確認授權，404 檢查路徑，429 檢查額度。回覆為建議，人工決定後修改表單再驗算。未接入向量檢索。請勿把金鑰放到程式或截圖。
+在總召交接單選擇審查主題，先核對摘要和摘錄。按傳送後，bge-m3 比對主題與五段人工整理的案例摘錄，再用 gemma-4-26b-a4b-it 根據試算及前兩段相關資料提出分工、衝突與修訂建議。畫面顯示完整提示與回答。請人工核對後修改表單並重算。校方會匿名保存請求，請勿夾帶機密。四個同時執行名額，各工作依序呼叫兩個端點。401 請檢查金鑰，429 請稍候再試。
 
 ## 資料來源與界線
 

@@ -52,7 +52,13 @@ function bindReview(){
   const btn=el('ask');
   if(location.origin!=='http://127.0.0.1:8765'){btn.remove();return}
   btn.hidden=false;
-  el('mode').textContent='gemma-4-26b-a4b-it　僅送出下方摘要。模型建議請人工確認。';
+  el('mode').textContent='gemma-4-26b-a4b-it　校方匿名保存請求。BGE-M3 會比對下方摘要主題與五段摘錄，Gemma 收到試算與前兩段相關摘錄。';
+  fetch('/sources').then(r=>r.json()).then(list=>{
+    const info=document.createElement('details');
+    info.innerHTML='<summary>檢視送往校方的五段案例摘錄</summary>';
+    list.forEach(s=>{const p=document.createElement('p');p.textContent=s;info.append(p)});
+    el('mode').after(info);
+  }).catch(()=>{el('mode').textContent='無法取得摘錄，請重啟本機服務。';btn.disabled=true});
   btn.onclick=async()=>{
     if(!el('prompt').value){prepare();return}
     const v=revision;
@@ -61,7 +67,7 @@ function bindReview(){
     try{
       const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:el('prompt').value})});
       const d=await r.json();
-      if(v===revision)el('answer').textContent=r.ok?'Gemma 建議（待核對）\n'+d.text:d.error;
+      if(v===revision)el('answer').textContent=r.ok?d.model+' 完整提示詞\n'+d.prompt+'\n\nGemma 建議（待核對）\n'+d.text:d.error;
     }catch{if(v===revision)el('answer').textContent='無法連線，請確認本機服務。'}
     finally{btn.disabled=false}
   };
