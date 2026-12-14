@@ -28,7 +28,7 @@ function prepare(){
     const start=parseMinutes(el('check-teardown-start').value);
     const shifts=staffingState.shifts.filter(s=>s.date==='2026-04-01');
     const cover=shifts.filter(s=>parseMinutes(s.from)<=start&&parseMinutes(s.to)>start);
-    const staffed=assignments.filter(a=>cover.includes(a.demand)).length;
+    const staffed=assignments.filter(a=>cover.some(s=>s.id===a.demand.id)).length;
     status=el('origin').textContent+'，全表已排 '+assignments.length+' 班位，缺 '+missing+' 班位。\n'+
       '4/1 場復開始時仍值班 '+staffed+' 人，場復任務與交接人選待確認。'+
       (shifts.length&&!shifts.some(s=>parseMinutes(s.to)>=end)?'現有班次均早於活動結束。':'')+
