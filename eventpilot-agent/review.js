@@ -1,0 +1,68 @@
+const el=id=>document.getElementById(id);
+let lastRun=null, revision=0;
+function normalize(input){
+  function clean(row,key){
+    const validTime=t=>typeof t==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    if(typeof row[key]!=='string'||!row[key].trim()||!Array.isArray(row.skills)||!row.skills.every(s=>typeof s==='string')||
+      !/^\d{4}-\d\d-\d\d$/.test(row.date)||new Date(row.date).toISOString().slice(0,10)!==row.date||
+      !validTime(row.from)||!validTime(row.to)||row.to<=row.from||
+      (key==='station'&&(!Number.isSafeInteger(row.needed)||row.needed<1||row.needed>10000)))throw Error("請檢查名稱、技能陣列、日期、時間及人數");
+    return {id:makeId(),[key]:row[key].trim(),skills:row.skills.map(s=>s.trim()).filter(Boolean),date:row.date,from:row.from,to:row.to,...key==='station'?{needed:row.needed}:{}};
+  }
+  return {demo:input.demo===true||input.availability.some(r=>String(r.name).startsWith('示範人員')),availability:input.availability.map(r=>clean(r,'name')),shifts:input.shifts.map(r=>clean(r,'station'))};
+}
+function clearReview(){
+  revision++;
+  el('brief').textContent=el('prompt').value=el('answer').textContent='';
+}
+function prepare(){
+  clearReview();
+  if(renderConsistencyCheck()===false){el('brief').textContent='試算欄位有誤，請先修正。';return}
+  runStaffingAllocator();
+  const lines=[...el('validation-results').children].map(c=>c.firstChild.textContent+'　'+c.lastChild.textContent);
+  let status='班表資料不足，請補齊人員與站點需求。';
+  if(lastRun){
+    const {assignments,shortages}=lastRun;
+    const missing=shortages.reduce((a,r)=>a+r.missing,0);
+    const end=Math.max(...['market-end','concert-end'].map(k=>parseMinutes(el('check-'+k).value)));
+    const start=parseMinutes(el('check-teardown-start').value);
+    const shifts=staffingState.shifts.filter(s=>s.date==='2026-04-01');
+    const cover=shifts.filter(s=>parseMinutes(s.from)<=start&&parseMinutes(s.to)>start);
+    const staffed=assignments.filter(a=>cover.includes(a.demand)).length;
+    status=el('origin').textContent+'，全表已排 '+assignments.length+' 班位，缺 '+missing+' 班位。\n'+
+      '4/1 場復開始時仍值班 '+staffed+' 人，場復任務與交接人選待確認。'+
+      (shifts.length&&!shifts.some(s=>parseMinutes(s.to)>=end)?'現有班次均早於活動結束。':'')+
+      (missing?' 請先依缺額表補人，再重排。':'');
+  }
+  const brief=lines.join('\n')+'\n'+status;
+  el('brief').textContent=brief;
+  el('prompt').value='請以繁體中文替鼠米．拾光季總召審查「'+el('topic').value+'」。以下是表單試算，不可推定現場紀錄。只引用下列數字，未知寫待確認。依序列出初步分工、可能衝突、修訂後的交接步驟。不可虛構人名，不可把預算版本差當超支。\n'+brief;
+}
+function bindReview(){
+  document.querySelectorAll('.validation-panel input').forEach(x=>x.oninput=()=>{clearReview();renderConsistencyCheck()});
+  el('reviewBtn').onclick=prepare;
+  el('ai').ontoggle=()=>{if(el('ai').open&&!el('prompt').value)prepare()};
+  el('topic').onchange=prepare;
+  el('copy').onclick=async()=>{
+    if(!el('prompt').value)prepare();
+    if(!el('prompt').value)return;
+    el('prompt').select();
+    try{await navigator.clipboard.writeText(el('prompt').value);el('copy').textContent='已複製'}catch{el('copy').textContent='請按 Ctrl+C'}
+  };
+  const btn=el('ask');
+  if(location.origin!=='http://127.0.0.1:8765'){btn.remove();return}
+  btn.hidden=false;
+  el('mode').textContent='gemma-4-26b-a4b-it　僅送出下方摘要。模型建議請人工確認。';
+  btn.onclick=async()=>{
+    if(!el('prompt').value){prepare();return}
+    const v=revision;
+    btn.disabled=true;
+    el('answer').textContent='Gemma 審查中…';
+    try{
+      const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:el('prompt').value})});
+      const d=await r.json();
+      if(v===revision)el('answer').textContent=r.ok?'Gemma 建議（待核對）\n'+d.text:d.error;
+    }catch{if(v===revision)el('answer').textContent='無法連線，請確認本機服務。'}
+    finally{btn.disabled=false}
+  };
+}

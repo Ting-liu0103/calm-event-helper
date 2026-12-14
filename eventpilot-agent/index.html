@@ -7,6 +7,7 @@
   <meta name="description" content="EventPilot 我想靜靜：用鼠米．拾光季回溯驗證活動時程、人力與預算一致性的校園活動總召助手。">
   <title>EventPilot｜我想靜靜</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="review.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -15,7 +16,7 @@
       <span class="brand-mark" aria-hidden="true">✦</span>
       <span><strong>EventPilot</strong><small>我想靜靜・活動總召助手</small></span>
     </a>
-    <a class="nav-link" href="../eventpilot-playbook/">活動企劃小抄 <span aria-hidden="true">↗</span></a>
+    <a class="nav-link" href="https://ting-liu0103.github.io/calm-event-helper/eventpilot-playbook/">活動企劃小抄 <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="top" class="page-shell">
@@ -89,7 +90,7 @@
 
     <section class="panel staffing-manager" id="staffing-manager">
       <div class="panel-heading"><div><p class="eyebrow">STAFFING PLANNER · BROWSER MVP</p><h2>名單 × 可值班時段 × 工作站需求</h2><p class="muted">填入真實資料後按「排班並驗算」。資料只儲存在目前瀏覽器；模擬資料會明確標示，不代表鼠米祭實際人員。</p></div><span class="panel-emoji">🧩</span></div>
-      <div class="staffing-toolbar"><button class="secondary-button" id="load-staff-demo" type="button">載入模擬資料</button><button class="secondary-button" id="export-staff-json" type="button">匯出資料 JSON</button><label class="file-button">匯入 JSON<input id="import-staff-json" type="file" accept="application/json,.json"></label><button class="secondary-button danger-button" id="clear-staff-data" type="button">清空本機資料</button></div>
+      <p id="origin"></p><div class="staffing-toolbar"><button class="secondary-button" id="load-staff-demo" type="button">載入模擬資料</button><button class="secondary-button" id="export-staff-json" type="button">匯出資料 JSON</button><label class="file-button">匯入 JSON<input id="import-staff-json" type="file" accept="application/json,.json"></label><button class="secondary-button danger-button" id="clear-staff-data" type="button">清空本機資料</button></div>
       <div class="staffing-columns">
         <div class="staffing-editor">
           <h3>① 新增可值班人員</h3>
@@ -122,6 +123,20 @@
       <p class="staffing-disclaimer">驗算規則：每一需求班次只指派技能符合且整段可值班的人；同一人不可同時在兩個工作站。此 MVP 使用貪婪式指派，可找出明顯衝突與缺額；它不是全域最佳化求解器，正式排班仍需負責人確認休息、交通、交接及臨時缺勤。</p>
     </section>
 
+    <section class="panel" style="margin:24px 0" id="review">
+      <p class="eyebrow">EVENTPILOT / 04.01</p><h2>總召交接單</h2>
+      <p>先核對時間、人力與支出。調整表單後可再次產生交接單。</p>
+      <button class="check-button" id="reviewBtn">整理目前試算</button>
+      <pre style="white-space:pre-wrap;font:inherit;line-height:1.8" id="brief"></pre>
+      <details id="ai"><summary style="cursor:pointer">Gemma 審查與修訂</summary>
+        <p id="mode">公開版可複製提示詞到模型平台。本機版執行 start.py 後可直接送出。</p>
+        <label>審查重點 <select id="topic"><option>撤場交接</option><option>人力缺額</option><option>預算版本</option></select></label>
+        <textarea aria-label="送出內容" id="prompt" readonly rows="7" style="width:100%;font:inherit;margin:12px 0"></textarea>
+        <button class="secondary-button" id="copy">複製提示詞</button>
+        <button class="check-button" id="ask" hidden>傳送上方摘要給 Gemma</button>
+        <pre id="answer" aria-live="polite" style="white-space:pre-wrap;font:inherit"></pre>
+      </details>
+    </section>
     <section class="panel outcome-panel">
       <div class="panel-heading"><div><p class="eyebrow">POST-EVENT REFLECTION</p><h2>活動成果也能回頭教我們排得更好</h2><p class="muted">以成果報告中的人次、工作人員與回饋做第二輪 Reflection。</p></div><span class="panel-emoji">🌱</span></div>
       <div id="actual-outcomes" class="outcome-grid"></div>

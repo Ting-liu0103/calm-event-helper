@@ -51,7 +51,7 @@ function renderAlerts(data) {
   const questions = data.openQuestions;
   document.querySelector("#pending-count").textContent = questions.length;
   const cards = [
-    {icon:"🏟️", tone:"", title:"兩天影展與市集共用廣場", body:"3/30、3/31 的市集營運時間涵蓋影展時段。需確認分區、設備、噪音/動線管理與值班組別。"},
+    {icon:"🏟️", tone:"", title:"兩天影展與市集共用廣場", body:"3/30、3/31 的市集與影展在 18:00–20:30 重疊。需確認分區、設備、噪音/動線管理與值班組別。"},
     {icon:"⏱️", tone:"red", title:"4/1 的 20:30 收尾工作撞在一起", body:"市集和音樂會均列 20:30 結束，流程另列 20:30 起封箱與場復。建議確認觀眾散場、攤商撤場、捐贈物資封箱和場地復原的先後與負責組別。"},
     {icon:"🕰️", tone:"", title:"音樂會起始時間有兩種寫法", body:"活動總述列 18:00–20:30；節目流程列 18:30–20:30 演出。需確認 18:00 是活動開始、入場前置或舊版時間。"},
     {icon:"🧾", tone:"red", title:"企畫書與成果報告的預算基準不同", body:`企畫書總預算 ${formatMoney(data.budget.proposalBudgetTotal)}；成果報告表列預算 ${formatMoney(data.budget.outcomePlannedTotal)}，相差 ${formatMoney(data.budget.budgetVersionDifference)}。成果報告另列實支 ${formatMoney(data.budget.outcomeActualTotal)}，超出該表列預算 ${formatMoney(data.budget.outcomeVariance)}；請核對版本和決算範圍。`}
@@ -108,10 +108,14 @@ function renderConsistencyCheck() {
   const proposalBudget = Number(get("check-proposal-budget"));
   const reportBudget = Number(get("check-outcome-budget"));
   const actualSpend = Number(get("check-actual-spend"));
+  if ([...document.querySelectorAll('.validation-panel input')].some(x=>!x.validity.valid || (!x.value && x.id!=='check-staff-required') || (x.type==='number' && !Number.isSafeInteger(+x.value))) || marketEnd<=720 || concertStart>=concertEnd) {
+    document.querySelector('#validation-results').textContent='請補齊有效時段與非負整數。市集須於中午後結束，音樂會結束須晚於開始。';
+    return false;
+  }
   const venueOverlap = Math.max(12 * 60, concertStart) < Math.min(marketEnd, concertEnd);
   const closingBuffer = teardownStart - Math.max(marketEnd, concertEnd);
   const staffResult = staffRequiredRaw === ""
-    ? "待確認：尚未輸入同時段最低人力需求，無法判斷 20 位工作人員是否足夠。"
+    ? "待確認：尚未輸入同時段最低人力需求，無法判斷工作人員是否足夠。"
     : staffAvailable >= Number(staffRequiredRaw)
       ? `試算通過：可用 ${staffAvailable} 人，對照輸入需求 ${Number(staffRequiredRaw)} 人。仍需用實際班表確認工作站覆蓋。`
       : `人力不足：可用 ${staffAvailable} 人，低於輸入需求 ${Number(staffRequiredRaw)} 人，差 ${Number(staffRequiredRaw) - staffAvailable} 人。`;
@@ -145,13 +149,17 @@ function saveStaffingState() {
 function loadStaffingState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STAFFING_STORAGE_KEY) || "null");
-    if (saved && Array.isArray(saved.availability) && Array.isArray(saved.shifts)) staffingState = saved;
+    if (saved && Array.isArray(saved.availability) && Array.isArray(saved.shifts)) staffingState = normalize(saved);
   } catch (error) {
     staffingState = { availability: [], shifts: [] };
   }
 }
 
 function renderStaffingInputs() {
+  document.querySelector('#staffing-results').replaceChildren();
+  document.querySelector('#staffing-status').textContent='請重新排班';
+  document.querySelector('#origin').textContent=staffingState.demo?'虛構模擬（含後續調整）':'自行輸入或匯入，來源待核對';
+  clearReview();
   const availability = document.querySelector("#availability-list");
   const shifts = document.querySelector("#shift-list");
   availability.innerHTML = staffingState.availability.length ? staffingState.availability.map(row => `<div class="data-row"><span><strong>${safeText(row.name)}</strong><small>${safeText(row.skills.join("、") || "未填技能")} · ${safeText(row.date)} ${safeText(row.from)}–${safeText(row.to)}</small></span><button type="button" data-remove-availability="${safeText(row.id)}" aria-label="刪除 ${safeText(row.name)}">刪除</button></div>`).join("") : `<p class="empty-list">尚未新增可值班時段。</p>`;
@@ -182,6 +190,7 @@ function validateStaffing() {
 }
 
 function runStaffingAllocator() {
+  lastRun=null;
   const results = document.querySelector("#staffing-results");
   const errors = validateStaffing();
   if (errors.length) {
@@ -231,6 +240,7 @@ function runStaffingAllocator() {
     }
   }
 
+  lastRun={assignments,shortages};
   const success = shortages.length === 0;
   document.querySelector("#staffing-status").textContent = success ? "已完成驗算：目前需求均有符合條件的人員" : `驗算完成：${shortages.reduce((sum, row) => sum + row.missing, 0)} 個需求人數尚未指派`;
   const assignmentRows = assignments.map(row => `<div class="assignment-row"><span><strong>${safeText(row.demand.date)} ${safeText(row.demand.from)}–${safeText(row.demand.to)}</strong><small>${safeText(row.demand.station)} · ${safeText(row.demand.skills.join("、") || "不限技能")}</small></span><b>${safeText(row.person)}</b></div>`).join("");
@@ -240,8 +250,9 @@ function runStaffingAllocator() {
 }
 
 function loadStaffingDemo() {
+  if ((staffingState.availability.length||staffingState.shifts.length)&&!confirm("將取代目前班表。若需保留，請先取消並匯出。確定載入？")) return;
   staffingState = {
-    availability: [
+    demo:true, availability: [
       {id:makeId(),name:"示範人員 A",skills:["入口"],date:"2026-04-01",from:"17:00",to:"21:00"},
       {id:makeId(),name:"示範人員 B",skills:["入口"],date:"2026-04-01",from:"17:00",to:"21:00"},
       {id:makeId(),name:"示範人員 C",skills:["舞台"],date:"2026-04-01",from:"17:00",to:"21:00"},
@@ -287,6 +298,7 @@ function bindStaffingPlanner() {
   document.querySelector("#run-staffing-check").addEventListener("click", runStaffingAllocator);
   document.querySelector("#load-staff-demo").addEventListener("click", loadStaffingDemo);
   document.querySelector("#clear-staff-data").addEventListener("click", () => {
+    if(!confirm("確定清空人員與需求？"))return;
     staffingState = {availability:[],shifts:[]}; saveStaffingState(); renderStaffingInputs(); document.querySelector("#staffing-results").innerHTML = "";
   });
   document.querySelector("#export-staff-json").addEventListener("click", () => {
@@ -297,7 +309,9 @@ function bindStaffingPlanner() {
     try {
       const imported = JSON.parse(await event.target.files[0].text());
       if (!Array.isArray(imported.availability) || !Array.isArray(imported.shifts)) throw new Error("JSON 需含 availability 與 shifts 陣列。");
-      staffingState = imported; saveStaffingState(); renderStaffingInputs(); document.querySelector("#staffing-results").innerHTML = "";
+      const next=normalize(imported);
+      if(!confirm("將以匯入檔取代目前班表，確定繼續？"))return;
+      staffingState = next; saveStaffingState(); renderStaffingInputs(); document.querySelector("#staffing-results").innerHTML = "";
     } catch (error) { alert(`匯入失敗：${error.message}`); }
     event.target.value = "";
   });
@@ -321,6 +335,7 @@ async function init() {
     renderNextActions(data);
     bindConsistencyCheck();
     bindStaffingPlanner();
+    bindReview();
   } catch (error) {
     const main = document.querySelector("main");
     main.innerHTML = `<section class="error-box"><strong>靜靜暫時找不到資料檔。</strong><p>請從 GitHub Pages 網址開啟，或依 README 使用本機 HTTP 伺服器預覽。</p><small>${error.message}</small></section>`;
