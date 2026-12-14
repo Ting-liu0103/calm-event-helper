@@ -12,7 +12,7 @@ function normalize(input){
   return {demo:input.demo===true||input.availability.some(r=>String(r.name).startsWith('示範人員')),availability:input.availability.map(r=>clean(r,'name')),shifts:input.shifts.map(r=>clean(r,'station'))};
 }
 function clearReview(){
-  revision++;el('evidence').hidden=true;el('trace').textContent='';
+  revision++;el('progress').textContent='';el('evidence').hidden=true;el('trace').textContent='';
   el('brief').textContent=el('prompt').value=el('answer').textContent='';
 }
 function prepare(){
@@ -62,6 +62,9 @@ function bindReview(){
   route();window.addEventListener('hashchange',route);
   el('delay').onclick=()=>{el('check-teardown-start').value='20:45';prepare()};
   function showAI(d){
+    const count=el('brief').textContent.match(/4[/]1 .*?仍值班 [0-9]+ 人/);
+    el('progress').textContent='Gemma 建議（待核對）'+(count?'　試算結果：'+count[0]+'。在班人數與最低需求請分開看。':'');
+
     el('answer').textContent=d.text;
     el('trace').textContent=d.model+'\n'+d.prompt;
     el('evidence').hidden=false;
@@ -83,6 +86,7 @@ function bindReview(){
   }).catch(()=>{el('mode').textContent='無法取得摘錄，請重啟本機服務。';btn.disabled=true});
   btn.onclick=async()=>{
     if(!el('prompt').value){prepare();return}
+    el('progress').textContent='';
     const token=key.value.trim();
     key.value='';
     if(direct&&!token){el('evidence').hidden=true;el('answer').textContent='請輸入自己的 MercuryAPI 金鑰。';key.focus();return}
