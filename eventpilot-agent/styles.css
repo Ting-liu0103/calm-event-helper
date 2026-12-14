@@ -22,7 +22,7 @@ html{scroll-behavior:auto}
 #steps,.choices{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 #steps{background:white;padding:7px;border-radius:20px;box-shadow:var(--shadow)}
 #steps a,.choices button{flex:1;text-align:center;background:#f6f4ff;color:#544693}
-#steps a[aria-current],.choices .picked,.choices button:hover,#steps a:hover{background:#5c49c7;color:white}
+#steps a[aria-current=step],.choices .picked,.choices button:hover,#steps a:hover{background:#5c49c7;color:white}
 .more{padding:14px 16px;background:white;border:1px solid #e9e6f4;border-radius:15px;margin:14px 0}
 summary{cursor:pointer;font-weight:700;color:#5341ae}
 #story,#brief,#answer:not(:empty){background:#f1f9f6;padding:16px;border-radius:14px;color:#235446}

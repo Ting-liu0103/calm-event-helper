@@ -85,7 +85,7 @@ function bindReview(){
     if(!el('prompt').value){prepare();return}
     const token=key.value.trim();
     key.value='';
-    if(direct&&!token){el('answer').textContent='請輸入自己的 MercuryAPI 金鑰。';key.focus();return}
+    if(direct&&!token){el('evidence').hidden=true;el('answer').textContent='請輸入自己的 MercuryAPI 金鑰。';key.focus();return}
     const v=revision;el('evidence').hidden=true;
     btn.disabled=true;
     el('answer').textContent='Gemma 審查中…';
