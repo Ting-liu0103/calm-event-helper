@@ -232,10 +232,10 @@ function runStaffingAllocator() {
   }
 
   const success = shortages.length === 0;
-  document.querySelector("#staffing-status").textContent = success ? "已完成驗算：目前需求均有符合條件的人員" : `驗算完成：${shortages.reduce((sum, row) => sum + row.missing, 0)} 個班位仍缺人`;
+  document.querySelector("#staffing-status").textContent = success ? "已完成驗算：目前需求均有符合條件的人員" : `驗算完成：${shortages.reduce((sum, row) => sum + row.missing, 0)} 個需求人數尚未指派`;
   const assignmentRows = assignments.map(row => `<div class="assignment-row"><span><strong>${safeText(row.demand.date)} ${safeText(row.demand.from)}–${safeText(row.demand.to)}</strong><small>${safeText(row.demand.station)} · ${safeText(row.demand.skills.join("、") || "不限技能")}</small></span><b>${safeText(row.person)}</b></div>`).join("");
   const shortageRows = shortages.map(row => `<article class="shortage-card"><strong>⚠ ${safeText(row.demand.station)}：${row.assigned}/${row.demand.needed} 人，缺 ${row.missing} 人</strong><p>${safeText(row.demand.date)} ${safeText(row.demand.from)}–${safeText(row.demand.to)}。技能符合 ${row.skillEligible} 人、時段可用 ${row.timeEligible} 人，其中 ${row.overlapBlocked} 人已被重疊班次占用。</p></article>`).join("");
-  const summary = `<div class="staffing-summary ${success ? "green" : "red"}"><strong>${success ? "✅ 需求覆蓋完成" : "🟠 目前班表有人力缺口"}</strong><span>${personMap.size} 位不同人員 · ${assignments.length} 個已指派班位 · ${shortages.reduce((sum, row) => sum + row.missing, 0)} 個缺額</span><small>同一人未被同時派到重疊工作站；指派順序依可選人數、時段，再依累計工時平均分配。</small></div>`;
+  const summary = `<div class="staffing-summary ${success ? "green" : "red"}"><strong>${success ? "✅ 需求覆蓋完成" : "🟠 本輪排班有未指派班位"}</strong><span>${personMap.size} 位不同人員 · ${assignments.length} 個已指派班位 · ${shortages.reduce((sum, row) => sum + row.missing, 0)} 個未指派人數</span><small>同一人未被同時派到重疊工作站；指派順序依可選人數、時段，再依累計工時平均分配。若本輪仍有缺額，可能需要調整輸入或使用最佳化求解器複核。</small></div>`;
   results.innerHTML = `${summary}${shortageRows ? `<div class="shortage-list">${shortageRows}</div>` : ""}${assignmentRows ? `<h3 class="results-subhead">指派結果</h3><div class="assignment-list">${assignmentRows}</div>` : ""}`;
 }
 
