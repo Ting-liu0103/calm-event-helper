@@ -1,159 +1,21 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ff">
-  <meta name="description" content="EventPilot 我想靜靜：用鼠米．拾光季回溯驗證活動時程、人力與預算一致性的校園活動總召助手。">
-  <title>EventPilot｜我想靜靜</title>
-  <link rel="stylesheet" href="styles.css?v=1214verified">
-  <script src="review.js?v=1214verified" defer></script>
-  <script src="app.js?v=1214verified" defer></script>
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="EventPilot 首頁">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      <span><strong>EventPilot</strong><small>我想靜靜・活動總召助手</small></span>
-    </a>
-    <a class="nav-link" href="https://ting-liu0103.github.io/calm-event-helper/eventpilot-playbook/">活動企劃小抄 <span aria-hidden="true">↗</span></a>
-  </header>
-
-  <main id="top" class="page-shell">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="kicker">鼠米．拾光季　／　4 月 1 日</p>
-        <h1>散場了，<span>誰來接班？</span></h1>
-        <p class="hero-lede">從一場校園活動開始，找出時間衝突、排班缺口和超支金額。</p>
-        <a class="go" href="#staffing-manager">試排 5 人班表 →</a>
-      </div>
-      <div class="mascot" aria-label="靜靜小助手插畫">
-        <div class="mascot-spark">✦</div><div class="mascot-face">૮ ˶ᵔ ᵕ ᵔ˶ ა</div>
-        <div class="mascot-name">今天也一起把活動辦好！</div>
-      </div>
-    </section>
-
-    <nav id="steps" aria-label="活動檢查流程">
-<a href="#overview">1　看活動</a><a href="#staffing-manager">2　排人力</a><a href="#review">3　交接與 AI</a></nav>
-<div id="overview">
-<section class="event-heading"><div><h2>鼠米．拾光季</h2><span>2026 年 3 月 30 日至 4 月 1 日　長庚大學文物館外廣場</span></div><span class="status-pill">企畫書資料</span></section>
-<section class="metric-grid" aria-label="活動摘要">
-      <article class="metric-card"><span class="metric-icon lavender">🧩</span><div><strong id="activity-count">3</strong><span>個子活動</span></div></article>
-      <article class="metric-card"><span class="metric-icon blue">🧺</span><div><strong id="booth-count">48</strong><span>預計市集攤位</span></div></article>
-      <article class="metric-card"><span class="metric-icon peach">💰</span><div><strong id="budget-total">$262,500</strong><span>企畫總預算</span></div></article>
-      <article class="metric-card"><span class="metric-icon mint">🔎</span><div><strong id="pending-count">0</strong><span>項待確認</span></div></article>
-    </section>
-
-    <section class="dashboard-grid">
-      <article class="panel schedule-panel">
-        <div class="panel-heading"><div><h2>每日流程</h2></div><span class="panel-emoji">🗓️</span></div>
-        <div id="day-tabs" class="day-tabs" role="tablist" aria-label="選擇活動日期"></div>
-        <div id="day-schedule" class="schedule-list" aria-live="polite"></div>
-        <div id="overlap-note" class="inline-note"></div>
-      </article>
-
-      <article class="panel alerts-panel">
-        <div class="panel-heading"><div><h2>需要確認的事</h2></div><span class="panel-emoji">🪞</span></div>
-        <div id="alerts" class="alert-list" aria-live="polite"></div>
-        <div class="source-note"><strong>資料邊界</strong><span>警示是依企畫書時段推算；是否可行仍須由總召與負責單位確認。</span></div>
-      </article>
-    </section>
-
-    <details class="more"><summary>查看原始預算明細</summary><section class="dashboard-grid lower-grid">
-      <article class="panel budget-panel">
-        <div class="panel-heading"><div><h2>預算和來源對得起來嗎？</h2></div><span class="panel-emoji">🧮</span></div>
-        <div id="budget-rows" class="budget-rows"></div>
-        <div class="budget-total-row"><span>概算支出</span><strong id="budget-sum">$0</strong></div>
-        <div class="funding-box"><div><span>企畫書與成果報告預算差異</span><strong id="budget-version-gap">$0</strong></div><div><span>成果報告實際超出表列預算</span><strong id="actual-overrun">$0</strong></div></div>
-        <p class="footnote">企畫書總預算與成果報告表列預算範圍不同，需核對版本；成果報告註明實際超出693元由學生會自籌。</p>
-      </article>
-
-      </section></details>
-<section class="panel validation-panel">
-      <h2>試調 4 月 1 日的安排</h2><p>修改後立即重算。試試把場復改為 20:45，看看多了幾分鐘。</p><div class="validation-form">
-        <fieldset><legend>4/1 時程</legend><label>市集結束<input id="check-market-end" type="time" value="20:30"></label><label>音樂會開始<input id="check-concert-start" type="time" value="18:30"></label><label>音樂會結束<input id="check-concert-end" type="time" value="20:30"></label><label>場復開始<input id="check-teardown-start" type="time" value="20:30"></label></fieldset>
-        <fieldset><legend>人力（人數試算）</legend><label>實際工作人員<input id="check-staff-available" type="number" min="0" value="20"></label><label>同時段最低需求<input id="check-staff-required" type="number" min="0" placeholder="尚未提供"></label></fieldset>
-        <fieldset><legend>預算（新臺幣）</legend><label>企畫書預算<input id="check-proposal-budget" type="number" min="0" value="262500"></label><label>成果報告表列預算<input id="check-outcome-budget" type="number" min="0" value="230500"></label><label>成果報告實際支出<input id="check-actual-spend" type="number" min="0" value="231193"></label></fieldset>
-      </div>
-      <button class="check-button" id="run-consistency-check" type="button">重新驗算這組資料 ✨</button>
-      <div id="validation-results" class="validation-results" aria-live="polite"></div>
-    </section>
-
-    <a class="go" href="#staffing-manager">下一步　排人力 →</a></div>
-<section class="panel staffing-manager" id="staffing-manager">
-<h2>誰能來值班？</h2><p>先試排，再看臨時缺勤會影響哪一站。也可以展開下方表單，自行輸入名單。</p>
-<div class="choices"><button id="load-staff-demo">五人到齊</button><button id="absence">舞台缺勤</button><button id="clash">備援撞班</button><button id="fix">安排接班</button></div>
-<p id="story" role="status">選擇一個模擬情境，立即查看排班結果。</p>
-<p id="origin"></p><details class="more" id="editRoster"><summary>編輯人員與工作站、匯入或匯出班表</summary><div class="staffing-toolbar"><button class="secondary-button" id="export-staff-json" type="button">匯出資料 JSON</button><label class="file-button">匯入 JSON<input id="import-staff-json" type="file" accept="application/json,.json"></label><button class="secondary-button danger-button" id="clear-staff-data" type="button">清空本機資料</button></div>
-      <div class="staffing-columns">
-        <div class="staffing-editor">
-          <h3>① 新增可值班人員</h3>
-          <form id="availability-form" class="staff-form">
-            <label>姓名<input name="name" required maxlength="40" placeholder="例：王小明"></label>
-            <label>技能/組別<input name="skills" placeholder="以逗號分隔，如：入口、服務台"></label>
-            <label>日期<input name="date" type="date" required value="2026-04-01"></label>
-            <label>可上班<input name="from" type="time" required value="17:00"></label>
-            <label>可下班<input name="to" type="time" required value="22:00"></label>
-            <button class="secondary-button" type="submit">加入可值班時段＋</button>
-          </form>
-          <div id="availability-list" class="data-list"></div>
-        </div>
-        <div class="staffing-editor">
-          <h3>② 新增工作站最低需求</h3>
-          <form id="shift-form" class="staff-form">
-            <label>工作站/任務<input name="station" required maxlength="60" placeholder="例：觀眾入口"></label>
-            <label>可接受技能（任一符合）<input name="skills" placeholder="以逗號分隔；留白代表不限"></label>
-            <label>日期<input name="date" type="date" required value="2026-04-01"></label>
-            <label>開始<input name="from" type="time" required value="18:00"></label>
-            <label>結束<input name="to" type="time" required value="20:30"></label>
-            <label>最低人數<input name="needed" type="number" required min="1" max="100" value="2"></label>
-            <button class="secondary-button" type="submit">加入工作站需求＋</button>
-          </form>
-          <div id="shift-list" class="data-list"></div>
-        </div>
-      </div>
-      </details><div class="staffing-run-row"><button class="check-button" id="run-staffing-check" type="button">排班並驗算 ✨</button><span id="staffing-status" class="staffing-status" aria-live="polite">尚未執行驗算</span></div>
-      <div id="staffing-results" class="staffing-results" aria-live="polite"></div>
-      <details class="more"><summary>排班規則與限制</summary>每班需全程可用，符合其中一項技能，同一人不能撞班。優先安排候選人少的工作站，未必找到最佳解。請另確認休息與移動時間。</details>
-<a class="go" href="#review">下一步　看交接單 →</a></section>
-<section class="panel" style="margin:24px 0" id="review">
-      <h2>4 月 1 日交接單</h2>
-<p>先看場復時間與當班人數，再決定要不要請 AI 提出建議。</p>
-<button class="secondary-button" id="reviewBtn">重新整理</button> <button class="secondary-button" id="delay">試算 20:45 場復</button>
-<pre style="white-space:pre-wrap;font:inherit;line-height:1.8" id="brief"></pre>
-      <details id="ai"><summary style="cursor:pointer">請 Gemma 幫忙檢查</summary>
-        <p id="mode">請先核對試算內容。</p>
-        <label>審查重點 <select id="topic"><option>撤場交接</option><option>人力缺額</option><option>預算版本</option></select></label>
-        <details class="more"><summary>查看與複製提示詞</summary><textarea aria-label="送出內容" id="prompt" readonly rows="7" style="width:100%;font:inherit;margin:12px 0"></textarea>
-        <button class="secondary-button" id="copy">複製提示詞</button></details>
-        <div id="online" hidden style="padding:16px;background:#f7f5ff;border-radius:14px;margin-top:12px">
-          <label for="mercuryKey"><b>長庚 MercuryAPI 金鑰</b></label>
-          <input type="password" autocomplete="off" spellcheck="false" id="mercuryKey" style="width:100%;padding:12px;margin:10px 0;border:1px solid #cdc5ef;border-radius:10px" placeholder="貼上自己的金鑰，送出後自動清空">
-          <small>金鑰只傳至 air.cgu.edu.tw。網站不儲存金鑰。請勿將金鑰貼進聊天或截圖。</small>
-          <p>如果瀏覽器無法連線，請複製提示詞，<a href="https://colab.research.google.com/github/Ting-liu0103/calm-event-helper/blob/main/eventpilot-agent/Mercury.ipynb" target="_blank" rel="noopener noreferrer">開啟 Colab 備用版</a>。</p>
-        </div>
-        <button class="check-button" id="ask" hidden>產生交接建議</button>
-        <div id="progress" role="status"></div><pre id="answer" aria-live="polite" style="white-space:pre-wrap;font:inherit"></pre>
-      </details>
-    <details id="evidence" class="more" hidden><summary>查看模型與完整提示詞</summary><pre id="trace"></pre></details></section>
-    <details class="more" id="past"><summary>延伸閱讀　活動檢討與工作細流</summary><section class="panel outcome-panel">
-      <div class="panel-heading"><div><h2>活動成果也能回頭教我們排得更好</h2><p class="muted">以成果報告中的人次、工作人員與回饋做第二輪 Reflection。</p></div><span class="panel-emoji">🌱</span></div>
-      <div id="actual-outcomes" class="outcome-grid"></div>
-      <div id="lessons-list" class="lessons-list"></div>
-    </section>
-
-    <section class="panel workflow-panel">
-      <div class="panel-heading workflow-heading"><div><h2>歌唱比賽工作細流</h2><p class="muted">借用工作拆解方法，鼠米祭人力仍以實際名單為準。</p></div><span class="panel-emoji">🎤 → 🐭</span></div>
-      <div id="workflow-steps" class="workflow-grid"></div>
-      <div class="workflow-foot">每個工作格都要回答：<b>什麼時候</b> × <b>哪一組</b> × <b>做什麼</b> × <b>需要什麼</b>。歌唱比賽人員不會直接挪作鼠米祭班表。</div>
-    </section>
-
-    <section class="panel next-panel">
-      <div><h2>先確認這三件事，計畫就會穩很多 ✨</h2></div>
-      <ol id="next-actions" class="next-actions"></ol>
-    </section>
-
-    </details><footer class="footer"><span>EventPilot · 讓活動計畫少一點「蛤？現在誰要做？」</span><span>資料來源：鼠米祭企畫書、冬日歌謠大賞工作細流</span></footer>
-  </main>
-</body>
-</html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我想靜靜｜EventPilot</title><link rel="stylesheet" href="styles.css?v=general1"><link rel="stylesheet" href="workspace.css?v=general1"><script defer src="workspace.js?v=general1"></script></head>
+<body><header class="topbar"><a class="brand" href="#project"><span class="brand-mark">✦</span><span><strong>EventPilot</strong><small>我想靜靜・活動總召助手</small></span></a><a class="nav-link" href="case.html">舊版案例 ↗</a></header>
+<main class="page-shell work">
+<section class="work-hero"><div><p class="kicker">活動總召工作區</p><h1>我想靜靜 <span>✦</span></h1><p>建立活動，檢查時段、預算與人力，再整理交接建議。</p></div><div class="work-mascot" aria-hidden="true">૮ ˶ᵔ ᵕ ᵔ˶ ა</div></section>
+<nav class="work-nav" aria-label="工作區步驟"><button data-tab="project">1 活動資料</button><button data-tab="staff">2 人力排班</button><button data-tab="handoff">3 檢查與交接</button></nav>
+<div class="work-tools"><button id="new">建立新活動</button><button id="mouse">載入鼠米祭範例</button><button id="sing">載入歌唱比賽模擬</button><button id="export">匯出活動</button><label class="file-button">匯入活動<input id="import" type="file" accept=".json,application/json"></label></div>
+<p id="notice" role="status"></p>
+<section id="project" class="work-panel"><h2>活動資料</h2><form id="identity"><label>活動名稱<input id="title" required maxlength="80" placeholder="例如 校園音樂會"></label><button>儲存名稱</button></form>
+<h3>活動時段</h3><form id="schedule-form"><label>項目<input name="name" required placeholder="例如 演出"></label><label>日期<input name="date" type="date" required></label><label>場地<input name="venue" required placeholder="例如 中庭"></label><label>開始<input name="from" type="time" required></label><label>結束<input name="to" type="time" required></label><button>新增時段</button></form><div id="schedule-list"></div>
+<h3>預算項目</h3><form id="budget-form"><label>項目<input name="name" required placeholder="例如 音響"></label><label>核定預算<input name="planned" type="number" min="0" step="1" required></label><label>預估或實支（可留空）<input name="actual" type="number" min="0" step="1"></label><button>新增項目</button></form><div id="budget-list"></div>
+<button data-next="staff">下一步　排人力 →</button></section>
+<section id="staff" class="work-panel" hidden><h2>人力排班</h2><p>同一姓名代表同一人。班次須落在可用時段內，並符合技能需求。</p>
+<h3>可值班人員</h3><form id="person-form"><label>姓名或代號<input name="name" required></label><label>技能（逗號分隔）<input name="skills" placeholder="入口, 舞台"></label><label>日期<input name="date" type="date" required></label><label>可上班<input name="from" type="time" required></label><label>可下班<input name="to" type="time" required></label><button>新增可用時段</button></form><div id="person-list"></div>
+<h3>工作站需求</h3><form id="shift-form"><label>工作站<input name="name" required></label><label>可接受技能（任一）<input name="skills" placeholder="留空不限"></label><label>日期<input name="date" type="date" required></label><label>開始<input name="from" type="time" required></label><label>結束<input name="to" type="time" required></label><label>最低人數<input name="needed" type="number" min="1" max="100" required value="1"></label><button>新增需求</button></form><div id="shift-list"></div>
+<button data-next="handoff">查看檢查結果 →</button></section>
+<section id="handoff" class="work-panel" hidden><h2>檢查與交接</h2><button id="calculate">重新計算</button><div id="results" aria-live="polite"></div>
+<h3>請 AI 整理交接建議</h3><p>送出活動摘要與試算結果至長庚 MercuryAPI。請先移除不宜外傳的個資。</p><label>審查重點<select id="focus"><option>時程衝突</option><option>人力缺額</option><option>預算差額</option></select></label>
+<details><summary>查看送出的提示詞</summary><pre id="prompt"></pre></details><label>MercuryAPI 金鑰<input id="key" type="password" autocomplete="off" placeholder="送出後清空"></label><button id="ask">產生交接建議</button><p id="ai-status" role="status"></p><pre id="answer"></pre></section>
+<footer class="footer">EventPilot · 資料保存在此瀏覽器，可匯出備份。範例班表為模擬資料。</footer>
+</main></body></html>
