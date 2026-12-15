@@ -10,7 +10,7 @@
 4. 在「檢查與交接」查看同場地重疊、班位指派、缺額及預算差額。修改資料後重新檢查。
 5. 選擇審查重點，輸入自己的 MercuryAPI 金鑰後產生建議。展開提示區可查看預覽，成功後會顯示實際送出的提示與模型回覆。人工核對後再修改資料。
 
-資料儲存在目前瀏覽器，也可匯出及匯入 JSON。網站不儲存金鑰。AI 為選用功能，規則驗算可離線使用。送出前請移除不宜外傳的個資或機密。校方服務可能匿名保存請求內容。
+資料儲存在目前瀏覽器，也可匯出及匯入 JSON。網站不儲存金鑰。AI 為選用功能，規則驗算可離線使用。基礎摘要不列人員姓名。時段、預算與備註會作為檢索資料送出，請先移除不宜外傳的個資或機密。校方服務可能匿名保存請求內容。
 
 ## 排班方法與限制
 
@@ -32,7 +32,7 @@ BGE-M3（bge-m3）將活動欄位轉成向量，依相似度選取最多兩段�
 使用 Node.js 內建測試執行
 
 ```sh
-node --test eventpilot-agent/tests/scheduler.test.cjs
+node --test eventpilot-agent/tests/scheduler.test.cjs eventpilot-agent/tests/workspace.test.cjs
 ```
 
 詳見 [驗證紀錄](docs/validation-v2.md)。
