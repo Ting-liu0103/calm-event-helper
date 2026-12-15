@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我想靜靜｜EventPilot</title><link rel="stylesheet" href="styles.css?v=general1"><link rel="stylesheet" href="workspace.css?v=general1"><script defer src="workspace.js?v=general1"></script></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我想靜靜｜EventPilot</title><link rel="stylesheet" href="styles.css?v=general2"><link rel="stylesheet" href="workspace.css?v=general2"><script defer src="scheduler.js?v=general2"></script><script defer src="workspace.js?v=general2"></script></head>
 <body><header class="topbar"><a class="brand" href="#project"><span class="brand-mark">✦</span><span><strong>EventPilot</strong><small>我想靜靜・活動總召助手</small></span></a><a class="nav-link" href="case.html">舊版案例 ↗</a></header>
 <main class="page-shell work">
 <section class="work-hero"><div><p class="kicker">活動總召工作區</p><h1>我想靜靜 <span>✦</span></h1><p>建立活動，檢查時段、預算與人力，再整理交接建議。</p></div><div class="work-mascot" aria-hidden="true">૮ ˶ᵔ ᵕ ᵔ˶ ა</div></section>
@@ -10,12 +10,12 @@
 <h3>活動時段</h3><form id="schedule-form"><label>項目<input name="name" required placeholder="例如 演出"></label><label>日期<input name="date" type="date" required></label><label>場地<input name="venue" required placeholder="例如 中庭"></label><label>開始<input name="from" type="time" required></label><label>結束<input name="to" type="time" required></label><button>新增時段</button></form><div id="schedule-list"></div>
 <h3>預算項目</h3><form id="budget-form"><label>項目<input name="name" required placeholder="例如 音響"></label><label>核定預算<input name="planned" type="number" min="0" step="1" required></label><label>預估或實支（可留空）<input name="actual" type="number" min="0" step="1"></label><button>新增項目</button></form><div id="budget-list"></div>
 <button data-next="staff">下一步　排人力 →</button></section>
-<section id="staff" class="work-panel" hidden><h2>人力排班</h2><p>同一姓名代表同一人。班次須落在可用時段內，並符合技能需求。</p>
+<section id="staff" class="work-panel" hidden><h2>人力排班</h2><p>同一代號代表同一人。系統會檢查技能、完整可用時段與撞班；休息及移動時間請人工確認。</p>
 <h3>可值班人員</h3><form id="person-form"><label>姓名或代號<input name="name" required></label><label>技能（逗號分隔）<input name="skills" placeholder="入口, 舞台"></label><label>日期<input name="date" type="date" required></label><label>可上班<input name="from" type="time" required></label><label>可下班<input name="to" type="time" required></label><button>新增可用時段</button></form><div id="person-list"></div>
 <h3>工作站需求</h3><form id="shift-form"><label>工作站<input name="name" required></label><label>可接受技能（任一）<input name="skills" placeholder="留空不限"></label><label>日期<input name="date" type="date" required></label><label>開始<input name="from" type="time" required></label><label>結束<input name="to" type="time" required></label><label>最低人數<input name="needed" type="number" min="1" max="100" required value="1"></label><button>新增需求</button></form><div id="shift-list"></div>
 <button data-next="handoff">查看檢查結果 →</button></section>
 <section id="handoff" class="work-panel" hidden><h2>檢查與交接</h2><button id="calculate">重新計算</button><div id="results" aria-live="polite"></div>
-<h3>請 AI 整理交接建議</h3><p>送出活動摘要與試算結果至長庚 MercuryAPI。請先移除不宜外傳的個資。</p><label>審查重點<select id="focus"><option>時程衝突</option><option>人力缺額</option><option>預算差額</option></select></label>
-<details><summary>查看送出的提示詞</summary><pre id="prompt"></pre></details><label>MercuryAPI 金鑰<input id="key" type="password" autocomplete="off" placeholder="送出後清空"></label><button id="ask">產生交接建議</button><p id="ai-status" role="status"></p><pre id="answer"></pre></section>
+<h3>請 AI 整理交接建議</h3><p>BGE-M3 檢索活動摘錄，Gemma 4 整理建議。送出摘要至長庚 MercuryAPI。請先移除不宜外傳的個資。</p><label>審查重點<select id="focus"><option>時程衝突</option><option>人力缺額</option><option>預算差額</option></select></label>
+<details><summary>查看提示預覽與實際送出內容</summary><pre id="prompt"></pre></details><label>MercuryAPI 金鑰<input id="key" type="password" autocomplete="off" placeholder="送出後清空"></label><button id="ask">產生交接建議</button><p id="ai-status" role="status"></p><pre id="answer"></pre></section>
 <footer class="footer">EventPilot · 資料保存在此瀏覽器，可匯出備份。範例班表為模擬資料。</footer>
 </main></body></html>
