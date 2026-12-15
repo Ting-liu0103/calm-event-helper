@@ -7,14 +7,19 @@ const tags=s=>String(s||'').split(/[,，、]/).map(x=>x.trim()).filter(Boolean);
 const money=n=>Number(n).toLocaleString('zh-TW');
 const notice=s=>$('notice').textContent=s;
 const key=()=>crypto.randomUUID();
-function validTime(r){return /^\d{4}-\d{2}-\d{2}$/.test(r.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.from)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.to)&&r.from<r.to}
+function validDate(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const date=new Date(value+'T00:00:00Z');
+ return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;
+}
+function validTime(r){return validDate(r.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.from)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.to)&&r.from<r.to}
 function validate(s){
  if(!s||s.version!==1||typeof s.title!=='string'||!s.title.trim())throw Error('活動名稱或格式不符');
  for(const k of ['schedule','budget','people','shifts','notes'])if(!Array.isArray(s[k]))throw Error('缺少 '+k);
  for(const k of ['schedule','people','shifts'])for(const r of s[k]){
   if(typeof r.name!=='string'||!r.name.trim()||!validTime(r))throw Error('請檢查名稱、日期與時間');
-  if(k==='schedule'&&typeof r.venue!=='string')throw Error('缺少場地');
-  if(k!=='schedule'&&!Array.isArray(r.skills))throw Error('技能格式錯誤');
+  if(k==='schedule'&&(typeof r.venue!=='string'||!r.venue.trim()))throw Error('缺少場地');
+  if(k!=='schedule'&&(!Array.isArray(r.skills)||!r.skills.every(x=>typeof x==='string'&&x.trim())))throw Error('技能格式錯誤');
   if(k==='shifts'&&(!Number.isSafeInteger(r.needed)||r.needed<1||r.needed>100))throw Error('需求人數錯誤');
  }
  for(const r of s.budget)if(typeof r.name!=='string'||!Number.isSafeInteger(r.planned)||r.planned<0||(r.actual!==null&&(!Number.isSafeInteger(r.actual)||r.actual<0)))throw Error('預算格式錯誤');
@@ -71,7 +76,7 @@ function render(){
  }
  $('prompt').textContent=promptText();
 }
-function promptText(){return '請用繁體中文為活動總召整理交接建議。審查重點：'+$('focus').value+'。只寫現況、風險、下一步三行。依據下列試算，未知事項請寫待確認，勿虛構人名。\n'+summary()}
+function promptText(){return '請依以下摘要提供交接建議。重點 '+$('focus').value+'。只寫現況、風險、下一步三行。未知寫待確認。\n'+summary()}
 function tab(id){
  for(const p of ['project','staff','handoff'])$(p).hidden=p!==id;
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'step':'false'));
@@ -118,8 +123,7 @@ $('ask').onclick=async()=>{
  const v=revision;$('ask').disabled=true;$('ai-status').textContent='正在整理建議…';$('answer').textContent='';
  try{
   const records=[...state.schedule.map(r=>'時段 '+r.name+' '+r.date+' '+r.from+'–'+r.to+' '+r.venue),...state.notes,...state.budget.map(r=>'預算 '+r.name+' '+r.planned)];
-  const brief=summary().split('\n').map(l=>l.startsWith('已指派')?l.replace(/示範 [^；\n]+/g,'[代號]'):l).join('\n');
-  const result=await mercury(token,'請依以下摘要提供交接建議。重點 '+$('focus').value+'。只寫現況、風險、下一步三行。未知寫待確認。\n'+brief,records.length?records:['尚無活動資料']);
+  const result=await mercury(token,promptText(),records.length?records:['尚無活動資料']);
   if(v===revision){$('answer').textContent=result.text;$('ai-status').textContent='Gemma 建議，請核對試算。';$('prompt').textContent=result.prompt}
  }catch(err){$('ai-status').textContent=err instanceof MercuryError?err.message:'連線失敗，請確認校方服務與網路。'}
  finally{$('ask').disabled=false}
