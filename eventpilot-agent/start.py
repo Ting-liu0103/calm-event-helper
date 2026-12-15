@@ -7,7 +7,7 @@ from urllib import request,error,parse
 ROOT=Path(__file__).resolve().parent
 HOST='127.0.0.1:8765'
 MODEL='gemma-4-26b-a4b-it'
-PUBLIC={'docs/project-design.md','index.html','app.js','review.js','styles.css','data/mouse-festival.json','data/singing-contest-workflow.json'}
+PUBLIC={'scheduler.js','workspace.js','workspace.css','case.html','docs/project-design.md','index.html','app.js','review.js','styles.css','data/mouse-festival.json','data/singing-contest-workflow.json'}
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args): return None
 
@@ -73,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     server=ThreadingHTTPServer(('127.0.0.1',8765),Handler)
     token=''
-    if '--offline' not in sys.argv:
+    if '--legacy-ai' in sys.argv:
         print('長庚 MercuryAPI',base)
         token=os.environ.get('MERCURY_API_KEY','').strip()
         if not token:
